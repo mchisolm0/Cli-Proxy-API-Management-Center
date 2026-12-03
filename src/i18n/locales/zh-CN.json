@@ -2232,6 +2232,7 @@
     "save_config": "保存配置（v8）",
     "runtime_credential_config": "请在提供商设置中管理此 API 密钥。",
     "relogin_confirm": "请以 {{name}} 登录以修复此账户。使用其他账户登录会新增凭据。",
+    "relogin_target_confirm": "请以 {{name}} 登录以修复此账户。",
     "oauth_account_hint": "请使用同一账户登录以修复凭据。其他账户会新增凭据。",
     "signin_provider": "登录 {{provider}}"
   }

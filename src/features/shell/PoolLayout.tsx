@@ -37,7 +37,10 @@ function Shell() {
   const pool = usePool();
   const location = useLocation();
   const [palette, setPalette] = useState(false);
-  const login = useLogin((state) => state.login);
+  const revision = apiClient.getConnectionRevision();
+  const login = useLogin((state) =>
+    state.login?.connectionRevision === revision ? state.login : null
+  );
   const [mobileOpen, setMobileOpen] = useState(false);
   const [plugins, setPlugins] = useState<PluginResourceEntry[]>([]);
   const supportsPlugin = useAuthStore((state) => state.supportsPlugin);

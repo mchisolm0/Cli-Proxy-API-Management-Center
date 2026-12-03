@@ -253,6 +253,22 @@ describe('v8 management API contracts', () => {
     );
   });
 
+  test('Antigravity recovery sends the selected credential and add account omits it', async () => {
+    const get = mock('get');
+    const signal = new AbortController().signal;
+    const credential = 'antigravity-legacy@example.test.json';
+    await oauthApi.startAuth('antigravity', signal, credential);
+    expect(get).toHaveBeenLastCalledWith('/oauth/auth-url', {
+      params: { provider: 'antigravity', is_webui: true, target_auth_id: credential },
+      signal,
+    });
+    await oauthApi.startAuth('antigravity', signal);
+    expect(get).toHaveBeenLastCalledWith('/oauth/auth-url', {
+      params: { provider: 'antigravity', is_webui: true },
+      signal,
+    });
+  });
+
   test('plugin enabled is an instance config scalar, preserving sibling config', async () => {
     const get = mock('get', { enabled: false, custom: 'value' });
     const put = mock('put');

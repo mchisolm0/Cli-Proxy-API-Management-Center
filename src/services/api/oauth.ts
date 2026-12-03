@@ -39,11 +39,14 @@ const normalizeProviderForManagementPath = (provider: string): string => {
 };
 
 export const oauthApi = {
-  startAuth: (provider: string, signal?: AbortSignal) => {
+  startAuth: (provider: string, signal?: AbortSignal, targetAuthId?: string) => {
     const providerKey = normalizeProviderForManagementPath(provider);
     const params: Record<string, string | boolean> = { provider: providerKey };
     if (WEBUI_SUPPORTED.has(providerKey)) {
       params.is_webui = true;
+    }
+    if (targetAuthId) {
+      params.target_auth_id = targetAuthId;
     }
     return apiClient.get<OAuthStartResponse>('/oauth/auth-url', {
       params,
