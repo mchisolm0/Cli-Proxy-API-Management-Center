@@ -7,6 +7,7 @@ import { notifyAuthFilesChanged } from '@/features/authFiles/authFilesEvents';
 import { providerLabel } from '@/features/dashboard/utils';
 import { useQuotaStore } from '@/stores';
 import { useLogin, type Login } from './loginStore';
+import { credentialLabel } from './model';
 import styles from './Workspace.module.scss';
 
 /**
@@ -16,20 +17,21 @@ import styles from './Workspace.module.scss';
 export function LoginPanel({ login }: { login: Login }) {
   const { t } = useTranslation();
   const { start: restart, close } = useLogin();
-  const { channel, account } = login;
+  const { channel, account, connectionRevision } = login;
   const name = providerLabel(channel, channel);
+  const accountLabel = account ? credentialLabel(account) : undefined;
+  const targetAuthId = channel === 'antigravity' ? account?.name : undefined;
   const [flow, setFlow] = useState<OAuthStartResponse | null>(null);
   const [status, setStatus] = useState('starting');
   const [error, setError] = useState('');
   const [callback, setCallback] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const revision = useRef(apiClient.getConnectionRevision());
   const controller = useRef<AbortController | null>(null);
   const state = useRef<string | undefined>(undefined);
   const complete = useRef(false);
 
   useEffect(() => {
-    const connectionRevision = revision.current;
+    if (connectionRevision !== apiClient.getConnectionRevision()) return;
     let active = true;
     const abort = new AbortController();
     controller.current = abort;
@@ -37,7 +39,7 @@ export function LoginPanel({ login }: { login: Login }) {
     const current = () => active && connectionRevision === apiClient.getConnectionRevision();
     const start = async () => {
       try {
-        const response = await oauthApi.startAuth(channel, abort.signal);
+        const response = await oauthApi.startAuth(channel, abort.signal, targetAuthId);
         if (!current()) return;
         state.current = response.state;
         setFlow(response);
@@ -86,14 +88,14 @@ export function LoginPanel({ login }: { login: Login }) {
         void oauthApi.cancelSession(state.current).catch(() => {});
       }
     };
-  }, [channel, t]);
+  }, [channel, connectionRevision, t, targetAuthId]);
 
   return (
     <section className={styles.login} data-status={status} aria-live="polite">
       <div className={styles.loginHead}>
         <strong>
-          {account
-            ? t('shell.relogin_named', { provider: name, account })
+          {accountLabel
+            ? t('shell.relogin_named', { provider: name, account: accountLabel })
             : t('shell.add_named_account', { provider: name })}
         </strong>
         <div className={styles.actions}>
@@ -107,7 +109,13 @@ export function LoginPanel({ login }: { login: Login }) {
           </Button>
         </div>
       </div>
-      {account && status !== 'done' && <p>{t('shell.relogin_confirm', { name: account })}</p>}
+      {accountLabel && status !== 'done' && (
+        <p>
+          {t(targetAuthId ? 'shell.relogin_target_confirm' : 'shell.relogin_confirm', {
+            name: accountLabel,
+          })}
+        </p>
+      )}
       <p role="status">{t(`shell.oauth_${status}`)}</p>
       {error && (
         <p role="alert" className={styles.error}>
@@ -129,7 +137,7 @@ export function LoginPanel({ login }: { login: Login }) {
           <form
             onSubmit={async (event) => {
               event.preventDefault();
-              if (revision.current !== apiClient.getConnectionRevision()) return;
+              if (connectionRevision !== apiClient.getConnectionRevision()) return;
               setSubmitting(true);
               setError('');
               try {

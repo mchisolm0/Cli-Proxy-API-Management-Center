@@ -234,8 +234,13 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
           label: t('shell.relogin_provider', { provider: provider.name }),
           keywords: 'oauth login',
           run: () => {
+            const antigravity = provider.channel === 'antigravity';
+            if (antigravity && provider.files.length > 1) {
+              go(path);
+              return;
+            }
             onClose();
-            startLogin(provider.channel);
+            startLogin(provider.channel, antigravity ? provider.files[0] : undefined);
           },
         });
       commands.push(

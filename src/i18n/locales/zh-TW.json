@@ -2258,6 +2258,7 @@
     "save_config": "儲存設定（v8）",
     "runtime_credential_config": "請在供應商設定中管理此 API 金鑰。",
     "relogin_confirm": "請以 {{name}} 登入以修復此帳戶。使用其他帳戶登入會新增憑據。",
+    "relogin_target_confirm": "請以 {{name}} 登入以修復此帳戶。",
     "oauth_account_hint": "請使用同一帳戶登入以修復憑據。其他帳戶會新增憑據。",
     "signin_provider": "登入 {{provider}}"
   }

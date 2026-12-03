@@ -29,6 +29,7 @@ export function ProblemRows({
         );
         const name = provider?.name || item.provider || t('shell.proxy');
         const login = provider?.oauth && canLogin(provider.channel);
+        const needsAccount = provider?.channel === 'antigravity' && !item.file;
         const account =
           item.file && provider && provider.files.length > 1 ? credentialLabel(item.file) : '';
         const session = item.problem?.sessions[0];
@@ -55,13 +56,8 @@ export function ProblemRows({
               </span>
             </p>
             <div className={styles.actions}>
-              {item.category === 'auth' && login && !item.file?.runtimeOnly ? (
-                <Button
-                  size="sm"
-                  onClick={() =>
-                    startLogin(provider.channel, item.file ? credentialLabel(item.file) : undefined)
-                  }
-                >
+              {item.category === 'auth' && login && !needsAccount && !item.file?.runtimeOnly ? (
+                <Button size="sm" onClick={() => startLogin(provider.channel, item.file)}>
                   {t('shell.relogin')}
                 </Button>
               ) : (

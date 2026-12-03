@@ -398,7 +398,7 @@ function Workspace({ id }: { id: string }) {
                     <Button
                       size="sm"
                       variant="secondary"
-                      onClick={() => startLogin(provider.channel, credentialLabel(file))}
+                      onClick={() => startLogin(provider.channel, file)}
                     >
                       {t('shell.relogin')}
                     </Button>
